@@ -1,0 +1,34 @@
+
+name: Pack Canvas App (.msapp)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Install Power Platform CLI (PAC) as a .NET global tool
+      - name: Install Power Platform CLI
+        shell: pwsh
+        run: |
+          dotnet tool install --global Microsoft.PowerApps.CLI.Tool
+          echo "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+
+      # Pack the source folder into a .msapp using the official command
+      - name: Pack to .msapp
+        shell: pwsh
+        working-directory: ./ProjectRegisterApp_src_GulfAir
+        run: |
+          pac canvas pack --sources . --msapp ProjectRegisterApp_GulfAir.msapp
+
+      # Publish the .msapp as a build artifact for download
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectRegisterApp_GulfAir
+          path: ProjectRegisterApp_src_GulfAir/ProjectRegisterApp_GulfAir.msapp
