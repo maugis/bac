@@ -1,0 +1,29 @@
+
+# Screen: SelectProject
+
+OnVisible:
+    Set(varUser, User());
+    ClearCollect(colProjects, Sort(Distinct('ProjectsRegister', ProjectName), Result));
+
+// ddProjectName (Dropdown)
+Items: colProjects
+Value: "Result"
+
+// cbPM (People Picker ComboBox)
+DefaultSelectedItems: [varUser]
+
+// btnOpen
+Text: "Open Project"
+OnSelect:
+    Set(
+        varSelectedItem,
+        LookUp(
+            'ProjectsRegister',
+            ProjectName = ddProjectName.Selected.Result && PM_Email.Email = First(cbPM.SelectedItems).Mail
+        )
+    );
+    If(
+        IsBlank(varSelectedItem),
+        Navigate(EditProject, ScreenTransition.Cover, { ctxProjectName: ddProjectName.Selected.Result, ctxPM: First(cbPM.SelectedItems) }),
+        Navigate(EditProject, ScreenTransition.Cover, { ctxItem: varSelectedItem })
+    );

@@ -1,0 +1,29 @@
+
+# Screen: EditProject
+
+OnVisible:
+    If(!IsBlank(ctxItem), Set(varItem, ctxItem), Set(varItem, LookUp('ProjectsRegister', ProjectName = ctxProjectName && PM_Email.Email = ctxPM.Mail)) );
+    If(IsBlank(varItem), Set(varMode, FormMode.New), Set(varMode, FormMode.Edit));
+
+// frmProject (EditForm)
+DataSource: 'ProjectsRegister'
+DefaultMode: varMode
+Item: If(varMode = FormMode.Edit, varItem, Defaults('ProjectsRegister'))
+
+// ProjectName_DataCard.Update
+// = If(varMode=FormMode.New, ctxProjectName, ThisItem.ProjectName)
+
+// PM_Email_DataCard.Update
+// = If(varMode=FormMode.New, ctxPM, ThisItem.PM_Email)
+
+// btnSave
+Text: "Save"
+OnSelect: SubmitForm(frmProject)
+
+// frmProject.OnSuccess
+Set(varSavedItem, Patch('ProjectsRegister', LastSubmit, { LastUpdated: Now() }));
+Notify("Project saved successfully", NotificationType.Success);
+Back();
+
+// frmProject.OnFailure
+Notify(Coalesce(FirstError.Text, "Couldn't save the project"), NotificationType.Error);

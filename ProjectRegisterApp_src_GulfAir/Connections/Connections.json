@@ -1,0 +1,16 @@
+{
+  "Connections": [
+    {
+      "Name": "SharePoint",
+      "Type": "Microsoft.SharePoint",
+      "DataSources": [
+        {
+          "Name": "ProjectsRegister",
+          "Type": "SharePointList",
+          "SiteUrl": "https://gulfair.sharepoint.com/sites/DTTeam",
+          "List": "ProjectsRegister"
+        }
+      ]
+    }
+  ]
+}
